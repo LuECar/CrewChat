@@ -1,0 +1,38 @@
+{
+  "name": "crew-chat",
+  "version": "1.0.0",
+  "description": "CrewChat: an internal team chat app with channels, announcements and AI channel summaries, delivered with GitHub Actions, Docker, Kubernetes, Terraform and Argo CD.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "jest --coverage --runInBand"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "author": "Luis Carmona",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.700.0",
+    "@socket.io/redis-adapter": "^8.3.0",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "pg": "^8.13.1",
+    "redis": "^4.7.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "socket.io-client": "^4.8.1",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "collectCoverageFrom": ["src/**/*.js", "!src/server.js"],
+    "coverageThreshold": {
+      "global": { "lines": 75 }
+    }
+  }
+}
