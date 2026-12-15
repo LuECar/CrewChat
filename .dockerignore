@@ -1,0 +1,10 @@
+//This is a list of files Docker should not copy into the image like .gitignore but for Docker
+//without it, Docker would copy your node_modules (huge), your .git history and your tests into the image, making it bigger, slower to build and less secure.
+
+node_modules
+.git
+test
+coverage
+.env
+*.log
+docs
