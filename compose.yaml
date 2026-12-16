@@ -1,0 +1,57 @@
+#services:: everything under this is a container Compose will run. Right now there's one, postgres.
+services:
+  app1:
+    build: .
+    image: crew-chat:dev
+    environment:
+      DATABASE_URL: postgres://crew:crew-local-only@postgres:5432/crewchat
+      REDIS_URL: redis://redis:6379
+      ADMIN_TOKEN: change-me
+      APP_VERSION: compose-app1
+    ports:
+      - "3001:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  app2:
+    image: crew-chat:dev
+    environment:
+      DATABASE_URL: postgres://crew:crew-local-only@postgres:5432/crewchat
+      REDIS_URL: redis://redis:6379
+      ADMIN_TOKEN: change-me
+      APP_VERSION: compose-app2
+    ports:
+      - "3002:3000"
+    depends_on:
+      app1:
+        condition: service_healthy
+  redis:
+    #Redis needs no password or volume here. We only use it to pass live messages between the app copies, not to store anything.
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  postgres:
+    # Use the official PostgreSQL image.
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: crew
+      POSTGRES_PASSWORD: crew-local-only
+      POSTGRES_DB: crewchat
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Check readiness with PostgreSQL's pg_isready utility.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crew -d crewchat"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+#volumes: pgdata: at the bottom declares the volume so Compose creates it.
+volumes:
+  pgdata:
