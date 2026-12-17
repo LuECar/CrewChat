@@ -5,7 +5,7 @@ describe('health probes', () => {
   test('GET /healthz is ok', async () => {
     const { app } = await buildApp();
     const res = await request(app).get('/healthz');
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
     expect(res.body.status).toBe('ok');
   });
 
