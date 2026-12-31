@@ -13,6 +13,22 @@ jobs:
   test:
     name: Unit tests
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: crew
+          POSTGRES_PASSWORD: crew-ci-only
+          POSTGRES_DB: crewchat
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U crew -d crewchat"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
     steps:
       - name: Check out the code
         uses: actions/checkout@v7
@@ -28,3 +44,5 @@ jobs:
 
       - name: Run tests
         run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://crew:crew-ci-only@localhost:5432/crewchat
